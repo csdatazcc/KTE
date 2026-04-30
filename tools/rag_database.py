@@ -5,10 +5,10 @@ from sentence_transformers import SentenceTransformer
 
 class RagDatabase:
     """
-    简单可用的 RAG 向量数据库:
-    - 文本 → embedding → 存储
-    - TopK 语义检索
-    - 可保存 & 加载
+    A simple and practical RAG vector database:
+    - text -> embedding -> storage
+    - Top-K semantic retrieval
+    - savable and loadable
     """
 
     def __init__(
@@ -21,7 +21,7 @@ class RagDatabase:
         self.primary_key_embeddings = primary_key_embeddings  # [N, d]
         self.columns = columns  # {"content":[...], "title":[...]...}
 
-    # ========= 核心检索 =========
+    # ========= Core retrieval =========
     def retrieve_index_and_similarity(
         self, query: Union[str, torch.Tensor], top_k:int=4
     ) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -45,7 +45,7 @@ class RagDatabase:
         docs, _ = self.retrieve_with_similarity(query, top_k)
         return docs
 
-    # ========= 构建数据库 =========
+    # ========= Build database =========
     @classmethod
     def from_texts(
         cls, 
@@ -55,19 +55,19 @@ class RagDatabase:
         batch_size: int = 16
     ):
         """
-        构建向量库
-        `texts` 作为主文本，对应 content
+        Build the vector database.
+        `texts` is used as the primary text and mapped to content.
         """
         n = len(texts)
         columns = {"content": texts}
 
-        # 如果补充列（如标题/ID）
+        # Add extra columns, such as title or ID, if provided
         if extra_columns:
             for k,v in extra_columns.items():
                 assert len(v) == n
                 columns[k] = v
 
-        # 计算 embeddings
+        # Compute embeddings
         embs = []
         for i in tqdm.tqdm(range(0, n, batch_size), desc="Embedding"):
             batch = texts[i:i+batch_size]
@@ -78,7 +78,7 @@ class RagDatabase:
 
         return cls(embedding_model, embs, columns)
 
-    # ========= 保存 & 加载 =========
+    # ========= Save and load =========
     def save(self, save_dir):
         os.makedirs(save_dir, exist_ok=True)
         torch.save(self.primary_key_embeddings, os.path.join(save_dir, "primary_keys.pth"))
@@ -95,7 +95,7 @@ class RagDatabase:
 
 class DPRagDatabase:
     """
-    与 RagDatabase 接口对齐的 DP 版本
+    Differential privacy version aligned with the RagDatabase interface.
     """
 
     def __init__(
@@ -117,33 +117,33 @@ class DPRagDatabase:
         min_tau_bins: int = 100
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """
-        基于 Exponential Mechanism 的 DP Retrieval
+        DP retrieval based on the Exponential Mechanism.
         """
 
-        # 1. 编码 query
+        # 1. Encode query
         if isinstance(query, str):
             query = self.embedding_model.encode(
                 query, convert_to_tensor=True, normalize_embeddings=True
             )
 
-        # 2. 相似度
+        # 2. Similarity
         similarity = torch.matmul(self.primary_key_embeddings, query)
 
-        # 3. 排序
+        # 3. Sort
         sorted_scores, sorted_indices = torch.sort(similarity, descending=True)
 
-        # 4. 权重
+        # 4. Weights
         s_max, s_min = sorted_scores.max(), sorted_scores.min()
         delta = (s_max - s_min).clamp(min=1e-6)
         weights = torch.exp(alpha * (sorted_scores - s_max) / delta)
 
-        # 5. tau 离散化
+        # 5. Tau discretization
         tau_candidates = torch.linspace(
             s_min.item(), s_max.item(), min_tau_bins,
             device=sorted_scores.device
         )
 
-        # 6. utility 计算
+        # 6. Utility computation
         utilities = []
         total_weight = weights.sum()
         for tau in tau_candidates:
@@ -181,8 +181,8 @@ class DPRagDatabase:
     @classmethod
     def load(cls, load_dir: str, embedding_model):
         """
-        与 RagDatabase.load 完全一致
-        只是返回 DPRagDatabase 实例
+        Same behavior as RagDatabase.load,
+        except that it returns a DPRagDatabase instance.
         """
         device = embedding_model.device
 

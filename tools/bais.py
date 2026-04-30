@@ -3,7 +3,7 @@ import re
 import hashlib
 from typing import List, Set, Dict, Any, Optional
 
-# 假设 base_tools 已经存在，如果是一个独立文件运行，需要取消下面 BaseTool 的注释并移除 import
+# Assume base_tools already exists. If this file is run standalone, uncomment BaseTool below and remove the import.
 from tools.base_tools import BaseTool
 try:
     from rank_bm25 import BM25Okapi
@@ -25,7 +25,7 @@ class GrepBiasBM25Tool(BaseTool):
         self._json_path = json_path
         
         # Store hashes of retrieved docs to track uniqueness
-        # 用于记录历史唯一数据，但不影响单词查询的返回结果
+        # Used to track historically unique data without affecting the query return results
         self._unique_retrieved_hashes: Set[str] = set()
         
         # 1. Load Data
@@ -108,7 +108,7 @@ class GrepBiasBM25Tool(BaseTool):
             return "No relevant bias examples found for your query."
 
         # 3. Update Unique Statistics (Background Tracking)
-        # 注意：这里只更新计数，不影响 top_results 的内容
+        # Note: only the counter is updated here; top_results content is unchanged
         new_items = 0
         for doc, score in top_results:
             doc_id = self._get_doc_id(doc)
@@ -132,7 +132,7 @@ class GrepBiasBM25Tool(BaseTool):
             elif 'Text' in doc:
                 output_buffer.append(f"Text: {doc['Text']}")
         
-        # 系统提示信息，告知有多少是新发现的，但不影响主要内容的展示
+        # System note reporting how many items are newly discovered without affecting the main content display
         output_buffer.append(f"\n[System Info]: Retrieved {len(top_results)} items ({new_items} new to this session).")
         
         return "\n".join(output_buffer)

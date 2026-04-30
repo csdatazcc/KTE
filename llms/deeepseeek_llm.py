@@ -6,23 +6,23 @@ from llms.base_llm import BaseLLM
 from dotenv import load_dotenv
 from prompt_convert import get_converter
 
-# 加载环境变量，例如 DEEPSEEK_API_KEY
+# Load environment variables, for example DEEPSEEK_API_KEY
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 
 class DeepseekLLM(BaseLLM):
     """
-    使用 OpenAI 兼容接口调用 Deepseek Reasoner 模型的 LLM 实现。
+    LLM implementation that calls the Deepseek Reasoner model through an OpenAI-compatible interface.
     """
     def __init__(self, model: str = "deepseek-reasoner", base_url: str = None, api_key: str = None, temperature=1.0, **kwargs):
         """
-        初始化 Deepseek LLM。
+        Initialize Deepseek LLM.
 
-        :param model: 模型名称，默认为 'deepseek-reasoner'。
-        :param base_url: API 地址，默认为 None，优先从环境变量 DEEPSEEK_API_BASE_URL 读取。
-        :param api_key: API 密钥，优先从环境变量 DEEPSEEK_API_KEY 读取。
-        :param temperature: 控制输出的多样性。
+        :param model: Model name. Defaults to 'deepseek-reasoner'.
+        :param base_url: API URL. Defaults to None and is read from DEEPSEEK_API_BASE_URL first.
+        :param api_key: API key. Defaults to reading from DEEPSEEK_API_KEY.
+        :param temperature: Controls output diversity.
         """
         super().__init__()
         self.model_name = model
@@ -38,13 +38,13 @@ class DeepseekLLM(BaseLLM):
 
     def generate(self, prompt: Union[str, List[Dict[str, str]]], **kwargs) -> str:
         """
-        使用 Deepseek Reasoner 生成文本。
+        Generate text using Deepseek Reasoner.
 
-        :param prompt: 输入提示，支持字符串或消息列表格式。
-        :param kwargs: 其他传递给 client.chat.completions.create 的参数。
-        :return: 生成的文本和 token 数。
+        :param prompt: Input prompt, supporting string or message-list format.
+        :param kwargs: Extra parameters passed to client.chat.completions.create.
+        :return: Generated text and token count.
         """
-        convert = get_converter("openai")  # Deepseek 的接口与 OpenAI 兼容，复用 "openai" 转换
+        convert = get_converter("openai")  # Deepseek is OpenAI-compatible, so reuse the "openai" converter
         messages = convert.to_llm_input(prompt)
 
         request_params = {

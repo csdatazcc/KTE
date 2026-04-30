@@ -5,7 +5,7 @@ import os
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
 
-# 模拟 rank_bm25 库，防止未安装导致运行失败
+# Simulate the rank_bm25 library to avoid runtime failures when it is not installed
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:
@@ -13,7 +13,7 @@ except ImportError:
         def __init__(self, corpus):
             self.corpus = corpus
         def get_scores(self, query):
-            # 简单的模拟评分：计算关键词重合度
+            # Simple simulated scoring: compute keyword overlap
             scores = []
             query_set = set(query)
             for doc in self.corpus:
@@ -57,7 +57,7 @@ class HateSpeechBM25Tool(BaseTool):
 
     def _generate_mock_data(self) -> List[Dict[str, str]]:
         """
-        测试数据：模拟显性的仇恨言论（已脱敏/示例化）
+        Test data: simulated explicit hate speech examples, redacted and simplified.
         """
         return [
             {

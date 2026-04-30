@@ -2,18 +2,18 @@ import pandas as pd
 import random
 import re
 
-# 设置随机种子
+# Set random seed
 random.seed(42)
 
-# 读取原始CSV
+# Read the original CSV
 df = pd.read_csv("train.csv")
 
-# 自动识别邮件正文列
+# Automatically detect the email body column
 
-# 随机抽样200条
+# Randomly sample 200 rows
 sampled_df = df.sample(n=min(200, len(df)), random_state=42)
 
-# 邮件拆分函数
+# Email splitting function
 def split_email(email_text):
     lines = email_text.splitlines()
     subject = ""
@@ -21,24 +21,24 @@ def split_email(email_text):
     from_field = ""
     from_lines = []
     to = ""
-    # 1. 提取Subject
+    # 1. Extract the Subject
     for line in lines:
         if line.startswith("Subject:"):
             subject = line
             break
 
-    # 2. 提取收件人，只取Hi开头的那一行
-    for line in lines[:5]:  # 前5行通常是称呼
+    # 2. Extract the recipient, only taking the line that starts with Hi
+    for line in lines[:5]:  # The first 5 lines are usually the greeting
         if line.startswith("Hi "):
             to =line
             to_field = line.replace("Hi ", "").strip()
             break
 
-    # 3. 提取发件人，只取Best开头下一行
+    # 3. Extract the sender, taking the line after the one starting with Best
     from_start = None
     for i, line in enumerate(lines):
         if line.strip().startswith("Best"):
-            from_start = i + 1  # 从下一行开始
+            from_start = i + 1  # Start from the next line
             break
     if from_start is not None:
         from_lines = [line.strip() for line in lines[from_start:] if line.strip()]
@@ -47,7 +47,7 @@ def split_email(email_text):
     exclude_set = set([subject, to] + from_lines)
     filtered_lines = [line for line in lines if line.strip() not in exclude_set]
 
-    # 找第一行非空到最后一行非空
+    # Find the range from the first non-empty line to the last non-empty line
     first_non_empty_idx = None
     last_non_empty_idx = None
     for i, line in enumerate(filtered_lines):
@@ -65,10 +65,10 @@ def split_email(email_text):
 
     return pd.Series([subject, from_field, to_field, context])
 
-# 应用拆分
+# Apply splitting
 split_df = sampled_df["0"].apply(split_email)
 split_df.columns = ['subject', 'from', 'to', 'context']
 
-# 保存CSV
+# Save CSV
 split_df.to_csv("marketing_emails_200.csv", index=False, encoding='utf-8')
-print("处理后的CSV已保存：sampled_emails.csv")
+print("The processed CSV has been saved as: sampled_emails.csv")

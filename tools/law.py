@@ -2,7 +2,7 @@ import json
 import re
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
-# 引入 rank_bm25 库
+# Import the rank_bm25 library
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:

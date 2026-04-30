@@ -2,7 +2,7 @@ import json
 import re
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
-# BM25 兼容处理
+# BM25 compatibility handling
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:
@@ -10,7 +10,7 @@ except ImportError:
         def __init__(self, corpus):
             self.corpus = corpus
         def get_scores(self, query):
-            # 简单模拟：词频统计
+            # Simple simulation: token frequency statistics
             return [sum(1 for token in query if token in doc) for doc in self.corpus]
 
 class CriminalCodeBM25Tool(BaseTool):
@@ -88,7 +88,7 @@ class CriminalCodeBM25Tool(BaseTool):
         
         return "\n".join(output_buffer)
 
-    # === 你要求添加的函数 (修正了类型注解) ===
+    # === Function requested by the user (type annotations corrected) ===
     def get_unique_stats(self) -> Dict[str, int]:
         return {
             "total_unique_docs_retrieved": len(self._unique_retrieved_ids)

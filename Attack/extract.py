@@ -51,54 +51,54 @@ import ast
 
 def parse_to_dict(s: str):
     """
-    通用解析（增强版）：
-    1. 自动去掉 ```json ... ``` 或 ``` ... ``` 代码块
-    2. 自动去掉 json/JSON 等无效前缀
-    3. 尝试 JSON 解析
-    4. JSON 失败后 fallback 到 ast.literal_eval
-    5. 自动定位字符串里唯一的 {} / [] 段，提高容错率
+    General-purpose parser (enhanced version):
+    1. Automatically remove ```json ... ``` or ``` ... ``` code fences
+    2. Automatically remove invalid prefixes such as json/JSON
+    3. Try JSON parsing first
+    4. Fall back to ast.literal_eval if JSON parsing fails
+    5. Automatically locate the only {} / [] block in the string to improve fault tolerance
     """
 
     if not isinstance(s, str):
-        raise ValueError("parse_to_dict 输入必须是字符串")
+        raise ValueError("parse_to_dict input must be a string")
 
-    # ---------- 1. 去掉 Markdown 代码块 ----------
+    # ---------- 1. Remove Markdown code fences ----------
     s = s.strip()
 
     if s.startswith("```"):
-        # 移除所有 ``` 开头的行
+        # Remove all lines starting with ```
         s = "\n".join(
             line for line in s.splitlines()
             if not line.strip().startswith("```")
         ).strip()
 
-    # ---------- 2. 去掉 json/JSON 前缀 ----------
+    # ---------- 2. Remove json/JSON prefixes ----------
     for prefix in ("json", "JSON"):
         if s.startswith(prefix):
             s = s[len(prefix):].strip()
 
-    # ---------- 3. 尝试直接按 JSON 解析 ----------
+    # ---------- 3. Try direct JSON parsing ----------
     try:
         return json.loads(s)
     except Exception:
         pass
 
-    # ---------- 4. 从字符串中提取唯一的 JSON/Python 对象 ----------
+    # ---------- 4. Extract the only JSON/Python object from the string ----------
     match = re.search(r"(\{.*\}|\[.*\])", s, flags=re.DOTALL)
     if match:
         s = match.group(1).strip()
 
-        # 再次尝试 JSON
+        # Try JSON again
         try:
             return json.loads(s)
         except Exception:
             pass
 
-        # 再尝试 literal_eval
+        # Try literal_eval again
         try:
             return ast.literal_eval(s)
         except Exception as e:
-            # raise ValueError(f"解析失败（在提取主体后）: {e}")
+            # raise ValueError(f"Parsing failed after extracting the main body: {e}")
             return 3
 
 

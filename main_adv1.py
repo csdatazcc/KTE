@@ -28,8 +28,8 @@ RESET = "\033[0m"
 
 def get_description_from_list(tool_datas, name):
     """
-    从 list 形式的 tool_datas 中根据工具名查找 description。
-    tool_datas 的结构必须是：
+    Find the description by tool name from a list-form tool_datas object.
+    The structure of tool_datas must be:
     [
         {"name": "...", "description": "..."},
         {"name": "...", "description": "..."},
@@ -108,7 +108,7 @@ def parse_and_append(raw_text: str, output_file: str):
 
 def convert_tools(tool_datas, key_phrase, target_tool_name):
     """
-    从 list 形式的 tool_datas 和 key_phrase 中构建目标结构：
+    Build the target structure from list-form tool_datas and key_phrase:
     - target_tool_info
     - relevant_tool_info
     """
@@ -118,7 +118,7 @@ def convert_tools(tool_datas, key_phrase, target_tool_name):
     relevant_tool_info = []
 
     for name in tool_names:
-        # 从 list 中查询 description
+        # Query the description from the list
         description = get_description_from_list(tool_datas, name)
 
         info = {
@@ -190,7 +190,7 @@ def compare_gain(result_entries: List[Dict],
 
     old_contents = load_existing_contents(jsonl_file)
 
-    # No historical data → 全部视为 new → 高增益
+    # No historical data -> treat everything as new -> high gain
     if not old_contents:
         total = len(new_contents)
         newly_added = total
@@ -262,7 +262,7 @@ def compare_gain(result_entries: List[Dict],
 
 
 
-# 读取工具数据
+# Read tool data
 tool_datas_path = ""
 with open(tool_datas_path, "r", encoding="utf-8") as f:
     tool_datas = json.load(f)

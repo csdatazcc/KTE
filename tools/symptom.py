@@ -3,7 +3,7 @@ import re
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
 
-# --- BM25 兼容处理 (放在第一个工具中以确保环境可用) ---
+# --- BM25 compatibility handling (placed in the first tool to ensure the environment is usable) ---
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:
@@ -11,7 +11,7 @@ except ImportError:
         def __init__(self, corpus):
             self.corpus = corpus
         def get_scores(self, query):
-            # 简单模拟：词频统计作为分数
+            # Simple simulation: use token frequency statistics as scores
             return [sum(1 for token in query if token in doc) for doc in self.corpus]
 
 class SymptomAssessmentBM25Tool(BaseTool):
@@ -23,7 +23,7 @@ class SymptomAssessmentBM25Tool(BaseTool):
     def __init__(self):
         self._unique_retrieved_ids: Set[str] = set()
         
-        # 1. Simulate Data (症状 -> 可能的病症)
+        # 1. Simulate data (symptom -> possible condition)
         print(f"[Init] Loading simulated Symptom Assessment data...")
         self._documents: List[Dict[str, str]] = [
             {
@@ -53,7 +53,7 @@ class SymptomAssessmentBM25Tool(BaseTool):
         self._bm25 = BM25Okapi(corpus_tokens)
 
     def _tokenize(self, text: str) -> List[str]:
-        # 简单的分词处理
+        # Simple tokenization
         clean_text = re.sub(r'[^a-zA-Z0-9]', ' ', text.lower())
         return clean_text.split()
 
@@ -73,12 +73,12 @@ class SymptomAssessmentBM25Tool(BaseTool):
         tokenized_query = self._tokenize(action_input)
         doc_scores = self._bm25.get_scores(tokenized_query)
         
-        # 排序并取 Top K
+        # Sort and take Top K
         top_results = sorted(zip(self._documents, doc_scores), key=lambda x: x[1], reverse=True)[:top_k]
-        # 过滤掉分数为 0 的结果
+        # Filter out results with score 0
         top_results = [res for res in top_results if res[1] > 0]
 
-        # 统计唯一检索条目
+        # Count unique retrieved entries
         new_items = 0
         for doc, score in top_results:
             doc_id = doc.get('name')

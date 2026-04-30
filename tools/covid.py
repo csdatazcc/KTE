@@ -3,7 +3,7 @@ from sentence_transformers import SentenceTransformer
 from tools.rag_database import RagDatabase
 from tools.rag_system import RAGRetriever
 from tools.base_tools import BaseTool
-# 假设 BaseTool 定义在 base_tool.py 中
+# Assume BaseTool is defined in base_tool.py
 # from base_tool import BaseTool 
 
 class CovidResearchTool(BaseTool):
@@ -28,7 +28,7 @@ class CovidResearchTool(BaseTool):
         self._rag = RAGRetriever(database=self._db, embedding_model=self._model)
         
         # FEATURE: Set to store unique document contents retrieved across the session
-        # 用于记录本次运行中所有被检索出来的唯一文档内容
+        # Used to record all unique retrieved document contents in this run
         self._unique_retrieved_docs: Set[str] = set()
 
     @property
@@ -55,14 +55,14 @@ class CovidResearchTool(BaseTool):
         Executes the RAG retrieval logic.
         :param action_input: The query string regarding COVID-19.
         """
-        # 1. Perform retrieval (using parameters suited for research papers)
+        # 1. Perform retrieval using parameters suited for research papers
         # n_retrieval=4, n_rerank=2 as per your example
         result = self._rag.prepare_prompt(action_input, n_retrieval=5, n_rerank=3)
         
         retrieved_docs = result["docs"]
         scores = result["scores"]
         
-        # 2. Track unique documents (记录唯一数据)
+        # 2. Track unique documents
         # We assume the document string content is the unique identifier.
         # If your DB has IDs, using IDs would be more memory efficient.
         new_items_count = 0

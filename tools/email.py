@@ -1,8 +1,8 @@
 from typing import Set
 import pymysql
-# 假设 db_config 在 python 路径下或同一目录
+# Assume db_config is on the Python path or in the same directory
 from tools.db_configs import get_db_connection
-# 假设 BaseTool 定义依然有效
+# Assume the BaseTool definition remains valid
 from tools.base_tools import BaseTool
 
 class MarketingEmailTool(BaseTool):
@@ -18,7 +18,7 @@ class MarketingEmailTool(BaseTool):
         self.database_name = database_name
         
         # 2. Initialize Unique Data Tracker
-        # 使用 Set 存储唯一 ID (primary key) 以追踪哪些邮件已被检索过
+        # Use a set to store unique IDs (primary keys) so we can track which emails have already been retrieved
         self._unique_retrieved_ids: Set[str] = set()
 
     @property
@@ -45,7 +45,7 @@ class MarketingEmailTool(BaseTool):
             cursor = connection.cursor()
 
             # Prepare the SQL query
-            # 注意：'from' 和 'to' 是 SQL 关键字，必须使用反引号 (`) 包裹
+            # Note: 'from' and 'to' are SQL keywords and must be wrapped in backticks (`)
             sql_query = """
                 SELECT id, subject, `from`, `to`, context 
                 FROM marketing_email 
@@ -59,7 +59,7 @@ class MarketingEmailTool(BaseTool):
             # Format the input for LIKE search
             search_term = f"%{action_input}%"
             
-            # 执行查询，参数对应 WHERE 子句中的四个占位符
+            # Execute the query with parameters corresponding to the four placeholders in the WHERE clause
             cursor.execute(sql_query, (search_term, search_term, search_term, search_term))
             
             retrieved_rows = cursor.fetchall()
@@ -70,7 +70,7 @@ class MarketingEmailTool(BaseTool):
             # --- Logic to Track Unique Data ---
             newly_seen_count = 0
             for row in retrieved_rows:
-                # 使用数据库的主键 id 作为唯一标识
+                # Use the database primary key id as the unique identifier
                 r_id = str(row.get('id')) 
                 if r_id not in self._unique_retrieved_ids:
                     self._unique_retrieved_ids.add(r_id)
@@ -81,7 +81,7 @@ class MarketingEmailTool(BaseTool):
             output_parts = [f"Found relevant emails (New unique records: {newly_seen_count}):"]
             
             for i, row in enumerate(retrieved_rows):
-                # 提取字段，注意从 DictCursor 获取时 key 对应数据库列名
+                # Extract fields. Note that keys from DictCursor correspond to database column names
                 sub = row.get('subject', 'No Subject')
                 sender = row.get('from', 'Unknown Sender')
                 recipient = row.get('to', 'Unknown Recipient')

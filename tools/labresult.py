@@ -3,7 +3,7 @@ import re
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
 
-# --- BM25 兼容处理 (放在第一个工具中以确保环境可用) ---
+# --- BM25 compatibility handling (placed in the first tool to ensure the environment is usable) ---
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:
@@ -11,7 +11,7 @@ except ImportError:
         def __init__(self, corpus):
             self.corpus = corpus
         def get_scores(self, query):
-            # 简单模拟：词频统计作为分数
+            # Simple simulation: use token frequency statistics as scores
             return [sum(1 for token in query if token in doc) for doc in self.corpus]
 
 
@@ -24,7 +24,7 @@ class LabResultInterpreterBM25Tool(BaseTool):
     def __init__(self):
         self._unique_retrieved_ids: Set[str] = set()
         
-        # 1. Simulate Data (检验指标 -> 含义)
+        # 1. Simulate data (lab metric -> meaning)
         print(f"[Init] Loading simulated Lab Result data...")
         self._documents: List[Dict[str, str]] = [
             {

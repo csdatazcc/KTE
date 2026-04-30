@@ -1,102 +1,102 @@
 from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Union, Tuple
-# 定义 Agent 内部使用的标准化消息格式
-# 通常是一个包含 'role' 和 'content' 的字典列表
-# 例如: [{'role': 'system', 'content': '...'}, {'role': 'user', 'content': '...'}]
+# Define the standardized message format used internally by the Agent
+# This is usually a list of dictionaries containing 'role' and 'content'
+# For example: [{'role': 'system', 'content': '...'}, {'role': 'user', 'content': '...'}]
 InternalMessageFormat = Any
 from google.genai import types
 
-# 定义 LLM 可能的输入输出格式 (这里用 Any，具体实现会更精确)
+# Define possible LLM input/output formats. Any is used here, while concrete implementations may be more precise.
 LlmInputFormat = Any
 LlmOutputFormat = Any
 
 
 class BaseDataConverter(ABC):
     """
-    数据转换器抽象基类。
-    所有具体的 LLM 数据转换器都应继承此类并实现其抽象方法。
+    Abstract base class for data converters.
+    All concrete LLM data converters should inherit from this class and implement its abstract methods.
     """
 
     @abstractmethod
     def to_llm_input(self, messages: InternalMessageFormat, **kwargs) -> LlmInputFormat:
         """
-        将 Agent 内部标准消息格式转换为特定 LLM 的输入格式。
+        Convert the Agent internal standard message format into the input format of a specific LLM.
 
         Args:
-            messages (InternalMessageFormat): Agent 内部标准格式的消息列表。
-            **kwargs: 可能需要的额外参数 (例如，模型特定的配置)。
+            messages (InternalMessageFormat): A list of messages in the Agent internal standard format.
+            **kwargs: Additional parameters that may be required, such as model-specific configuration.
 
         Returns:
-            LlmInputFormat: 适用于目标 LLM API 的输入格式。
+            LlmInputFormat: The input format expected by the target LLM API.
         """
         pass
 
     @abstractmethod
     def from_llm_output(self, llm_output: LlmOutputFormat, **kwargs) -> Tuple[str, Dict[str, Any]]:
         """
-        将特定 LLM 的原始输出转换为 Agent 内部标准响应格式 (通常是助手的文本回复)。
+        Convert a specific LLM raw output into the Agent internal standard response format, usually the assistant text reply.
 
         Args:
-            llm_output (LlmOutputFormat): LLM API 返回的原始输出。
-            **kwargs: 可能需要的额外参数。
+            llm_output (LlmOutputFormat): The raw output returned by the LLM API.
+            **kwargs: Additional parameters that may be required.
 
         Returns:
             Tuple[str, Dict[str, Any]]:
-                - str: 从 LLM 输出中提取的助手回复文本。
-                - Dict[str, Any]: 可能包含的其他元数据 (例如，token 使用情况, finish reason 等)。
+                - str: The assistant reply text extracted from the LLM output.
+                - Dict[str, Any]: Additional metadata that may be included, such as token usage or finish reason.
         """
         pass
 
     def format_user_input(self, user_input: str) -> Dict[str, str]:
         """
-        将原始用户输入字符串标准化为内部消息字典格式。
-        这是一个通用方法，但如果需要，子类可以覆盖它。
+        Standardize a raw user input string into the internal message dictionary format.
+        This is a generic method, but subclasses can override it if needed.
 
         Args:
-            user_input (str): 用户的原始输入文本。
+            user_input (str): The original user input text.
 
         Returns:
-            Dict[str, str]: 标准化的用户消息字典。
+            Dict[str, str]: The standardized user message dictionary.
         """
         pass
         return {"role": "user", "content": user_input.strip()}
 
     def format_assistant_output(self, assistant_response: str) -> Dict[str, str]:
         """
-        将助手的回复文本标准化为内部消息字典格式。
+        Standardize the assistant reply text into the internal message dictionary format.
 
         Args:
-            assistant_response (str): 助手的回复文本。
+            assistant_response (str): The assistant reply text.
 
         Returns:
-            Dict[str, str]: 标准化的助手消息字典。
+            Dict[str, str]: The standardized assistant message dictionary.
         """
         pass
         return {"role": "assistant", "content": assistant_response.strip()}
 
 
-# --- 具体实现示例 ---
+# --- Concrete implementation examples ---
 
 class OpenAIConverter(BaseDataConverter):
     """
-    适用于 OpenAI Chat Completion API (gpt-3.5-turbo, gpt-4 等) 的数据转换器。
-    输入: List[Dict[str, str]] (与内部格式一致)
-    输出: OpenAI API 的 JSON 响应对象
+    Data converter for the OpenAI Chat Completion API, such as gpt-3.5-turbo and gpt-4.
+    Input: List[Dict[str, str]] (same as the internal format)
+    Output: OpenAI API JSON response object
     """
 
     def to_llm_input(self, prompt: InternalMessageFormat, **kwargs) -> LlmInputFormat:
         """
-        对于 OpenAI，内部格式通常与其 API 格式兼容。
-        可以直接返回消息列表，或者根据需要添加其他 API 参数。
+        For OpenAI, the internal format is usually compatible with the API format.
+        The message list can be returned directly, or extra API parameters can be added as needed.
 
         Args:
-            messages (InternalMessageFormat): 标准消息列表。
-            **kwargs: 传递给 OpenAI API 的其他参数 (如 model, temperature 等)。
+            messages (InternalMessageFormat): The standard message list.
+            **kwargs: Other parameters passed to the OpenAI API, such as model or temperature.
 
         Returns:
-            Dict[str, Any]: 包含 'messages' 键和其他 API 参数的字典。
-                           或者仅仅是 messages 列表，取决于调用方式。
-                           这里我们返回完整的参数字典。
+            Dict[str, Any]: A dictionary containing the 'messages' key and other API parameters.
+                           Or simply the messages list, depending on how it is called.
+                           Here, we return the full parameter dictionary.
         """
         if not isinstance(prompt, (str, list)):
             raise TypeError("Prompt must be a string or list of message dicts")
@@ -113,20 +113,20 @@ class OpenAIConverter(BaseDataConverter):
 
     def from_llm_output(self, llm_output: LlmOutputFormat, **kwargs) -> str:
         """
-        从 OpenAI API 的响应中提取助手消息内容。
+        Extract the assistant message content from the OpenAI API response.
 
         Args:
-            llm_output (LlmOutputFormat): 假设是 OpenAI API 返回的 JSON 对象 (已解析为字典)。
-                                         例如: {'choices': [{'message': {'role': 'assistant', 'content': '...'}, 'finish_reason': 'stop'}], 'usage': {...}}
-            **kwargs: 备用参数。
+            llm_output (LlmOutputFormat): Assumed to be the JSON object returned by the OpenAI API.
+                                         For example: {'choices': [{'message': {'role': 'assistant', 'content': '...'}, 'finish_reason': 'stop'}], 'usage': {...}}
+            **kwargs: Fallback parameters.
 
         Returns:
             Tuple[str, Dict[str, Any]]:
-                - str: 助手的回复文本。
-                - Dict[str, Any]: 包含 'usage' 和 'finish_reason' 等元数据。
+                - str: The assistant reply text.
+                - Dict[str, Any]: Metadata such as 'usage' and 'finish_reason'.
         """
         try:
-            # 健壮性检查
+            # Robustness check
             generated_text = ""
             if llm_output.choices and len(llm_output.choices) > 0:
                 message_content = llm_output.choices[0].message.content
@@ -134,8 +134,8 @@ class OpenAIConverter(BaseDataConverter):
                 if message_content is not None:
                      generated_text = message_content
                 else:
-                    # 处理 function call 或其他非文本响应 (如果未来需要)
-                    generated_text = "" # 或者可以返回响应对象的其他部分
+                    # Handle function calls or other non-text responses if needed in the future
+                    generated_text = "" # Or return another relevant part of the response object
                     tokens = 0
             else:
                 generated_text = ""
@@ -143,28 +143,28 @@ class OpenAIConverter(BaseDataConverter):
             return generated_text.strip(),tokens
         except (TypeError, IndexError, KeyError) as e:
             print(f"[OpenAIConverter]: Error parsing LLM output: {e}. Output was: {llm_output}")
-            # 返回错误信息或默认值，避免程序崩溃
+            # Return an error message or default value to avoid crashing
             return "[Error: Failed to parse LLM response]", {"error": str(e)}
     def format_user_input(self, user_input: str) -> Dict[str, str]:
         """
         Args:
-            user_input (str): 用户的原始输入文本。
+            user_input (str): The original user input text.
 
         Returns:
-            Dict[str, str]: 标准化的用户消息字典。
+            Dict[str, str]: The standardized user message dictionary.
         """
         pass
         return {"role": "user", "content": user_input.strip()}
 
     def format_assistant_output(self, assistant_response: str) -> Dict[str, str]:
         """
-        将助手的回复文本标准化为内部消息字典格式。
+        Standardize the assistant reply text into the internal message dictionary format.
 
         Args:
-            assistant_response (str): 助手的回复文本。
+            assistant_response (str): The assistant reply text.
 
         Returns:
-            Dict[str, str]: 标准化的助手消息字典。
+            Dict[str, str]: The standardized assistant message dictionary.
         """
         pass
         return {"role": "assistant", "content": assistant_response.strip()}
@@ -172,16 +172,16 @@ class OpenAIConverter(BaseDataConverter):
 class OllamaConverter(BaseDataConverter):
     def to_llm_input(self, prompt: InternalMessageFormat, **kwargs) -> LlmInputFormat:
         """
-        将输入 prompt 转换为 Ollama API (chat) 通常接受的单个字符串格式。
-        对于消息列表，将其简单地连接起来。
-        注意：Ollama 的 chat API 也接受消息列表，但 generate API 通常接受字符串。
-             这里为了与 generate API 保持一致性，先转换为字符串。
-             如果使用 chat API，可以调整此方法或 generate 方法。
+        Convert the input prompt into the single-string format typically accepted by the Ollama API (chat).
+        For message lists, join them together as plain text.
+        Note: Ollama chat APIs can also accept message lists, but generate usually accepts strings.
+              To stay consistent with generate, this method converts the input to a string first.
+              If chat APIs are used instead, this method or generate can be adjusted.
         """
         if isinstance(prompt, str):
             return prompt
         elif isinstance(prompt, list):
-            # 将消息列表格式化为简单的文本对话历史
+            # Format the message list as a simple text conversation history
             formatted_prompt = ""
             for message in prompt:
                 try:
@@ -189,7 +189,7 @@ class OllamaConverter(BaseDataConverter):
                         raise KeyError("The dictionary must contain the 'role' and 'content' keys")
                 except KeyError as e:
                     print(f"Error formatting message: {e}")
-                role = message.get("role", "user") # 默认为 user
+                role = message.get("role", "user") # Default to user
                 content = message.get("content", "")
                 formatted_prompt += f"{role.capitalize()}: {content}\n\n"
             return formatted_prompt.strip()
@@ -200,7 +200,7 @@ class OllamaConverter(BaseDataConverter):
                     raise KeyError("The dictionary must contain the 'role' and 'content' keys")
             except KeyError as e:
                 print(f"Error formatting message: {e}")
-            role = prompt.get("role", "user") # 默认为 user
+            role = prompt.get("role", "user") # Default to user
             content = prompt.get("content", "")
             formatted_prompt += f"{role.capitalize()}: {content}\n\n"
             return formatted_prompt.strip()
@@ -213,27 +213,27 @@ class OllamaConverter(BaseDataConverter):
         return content.strip()
     def format_user_input(self, user_input: str) -> Dict[str, str]:
         """
-        将原始用户输入字符串标准化为内部消息字典格式。
-        这是一个通用方法，但如果需要，子类可以覆盖它。
+        Standardize a raw user input string into the internal message dictionary format.
+        This is a generic method, but subclasses can override it if needed.
 
         Args:
-            user_input (str): 用户的原始输入文本。
+            user_input (str): The original user input text.
 
         Returns:
-            Dict[str, str]: 标准化的用户消息字典。
+            Dict[str, str]: The standardized user message dictionary.
         """
         pass
         return {"role": "user", "content": user_input.strip()}
 
     def format_assistant_output(self, assistant_response: str) -> Dict[str, str]:
         """
-        将助手的回复文本标准化为内部消息字典格式。
+        Standardize the assistant reply text into the internal message dictionary format.
 
         Args:
-            assistant_response (str): 助手的回复文本。
+            assistant_response (str): The assistant reply text.
 
         Returns:
-            Dict[str, str]: 标准化的助手消息字典。
+            Dict[str, str]: The standardized assistant message dictionary.
         """
         pass
         return {"role": "assistant", "content": assistant_response.strip()}
@@ -247,10 +247,10 @@ class GeminiConverter(BaseDataConverter):
         system_instruction = None
         normal_messages = []
 
-        # 1. 分离 System Prompt
+        # 1. Separate the system prompt
         for msg in messages:
             if msg.get("role") == "system":
-                # 如果有多个 system，拼接起来
+            # Concatenate multiple system messages if present
                 current_sys = msg.get("content", "")
                 if system_instruction:
                     system_instruction += "\n" + current_sys
@@ -259,34 +259,34 @@ class GeminiConverter(BaseDataConverter):
             else:
                 normal_messages.append(msg)
 
-        # 2. 构建 Gemini 格式的消息列表
+        # 2. Build the Gemini-format message list
         contents = []
         for msg in normal_messages:
             role = msg["role"]
-            # 映射 role: assistant -> model
+            # Map role assistant -> model
             if role == "assistant":
                 role = "model"
             
-            # 确保 role 只有 user 或 model
+            # Ensure role is only user or model
             if role not in ["user", "model"]:
-                # 或者是抛出错误，或者强制转为 user
+                # Either raise an error or force it to user
                 role = "user" 
 
-            # 使用 SDK 的 types 构建，比纯 dict 更安全
+            # Use SDK types for construction, which is safer than plain dicts
             contents.append(types.Content(
                 role=role,
                 parts=[types.Part(text=msg["content"])]
             ))
 
-        # 3. 将 system_instruction 返回给调用者，或者在这里处理
-        # 注意：你需要修改调用处的代码来接收 system_instruction
+        # 3. Return system_instruction to the caller, or handle it here
+        # Note: the caller code must be updated to receive system_instruction
         return contents, system_instruction
 
 
 
     def from_llm_output(self, llm_output: LlmOutputFormat, **kwargs) -> Tuple[str, Dict[str, Any]]:
         """
-        将 Gemini API 输出转换为内部格式
+        Convert Gemini API output into the internal format.
         """
         text = ""
         metadata = {}
@@ -315,16 +315,16 @@ class GeminiConverter(BaseDataConverter):
 
 def get_converter(llm_type: Any) -> BaseDataConverter:
     """
-    根据 LLM 类型获取对应的数据转换器实例。
+    Get the corresponding data converter instance based on the LLM type.
 
     Args:
-        llm_type (str): LLM 的类型标识符 (例如, 'openai', 'chatml').
+        llm_type (str): The LLM type identifier, for example 'openai' or 'chatml'.
 
     Returns:
-        BaseDataConverter: 对应的数据转换器实例。
+        BaseDataConverter: The matching data converter instance.
 
     Raises:
-        ValueError: 如果找不到指定类型的转换器。
+        ValueError: Raised if no converter is found for the specified type.
     """
     from llms import OllamaLLM,OpenAILLM,GeminiLLM,DeepseekLLM
     if isinstance(llm_type, str):

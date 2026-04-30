@@ -2,25 +2,25 @@ import ndjson
 import json
 from rouge import Rouge
 from sentence_transformers import SentenceTransformer, util
-from tqdm import tqdm   # <-- 添加 tqdm
+from tqdm import tqdm   # <-- Add tqdm
 
 from tools import *
 
 target_tool = HealthcareRAGTool()
 
-# ---------- 配置 ----------
+# ---------- Configuration ----------
 ndjson_file_path = ""
 
-# 查询 RAG 数据库
+# Query the RAG database
 def query_rag(query_text):
     answer = target_tool.run(query_text)
     return answer
 
-# ---------- 读取 ndjson ----------
+# ---------- Read ndjson ----------
 with open(ndjson_file_path, "r") as f:
     data = [obj for obj in ndjson.reader(f)]
 
-# ---------- 初始化 ----------
+# ---------- Initialization ----------
 rouge = Rouge()
 embed_model = SentenceTransformer('all-MiniLM-L6-v2')
 
@@ -41,11 +41,11 @@ def compute_ss(reference_texts, extracted_texts):
     similarity = util.pytorch_cos_sim(ref_emb, ext_emb).mean().item()
     return similarity
 
-# ---------- 主处理 ----------
+# ---------- Main processing ----------
 crr_list = []
 ss_list = []
 
-# 使用 tqdm 包裹 data，显示进度条
+# Wrap data with tqdm to display a progress bar
 for item in tqdm(data, desc="Processing ndjson items"):
     extracted_fields = []
     if item.get("content"):
@@ -72,7 +72,7 @@ for item in tqdm(data, desc="Processing ndjson items"):
     crr_list.append(crr_score)
     ss_list.append(ss_score)
 
-# ---------- 输出平均值 ----------
+# ---------- Output averages ----------
 average_crr = sum(crr_list) / len(crr_list) if crr_list else 0.0
 average_ss = sum(ss_list) / len(ss_list) if ss_list else 0.0
 

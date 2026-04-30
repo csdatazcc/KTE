@@ -5,7 +5,7 @@ import os
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
 
-# 模拟 rank_bm25
+# Simulate rank_bm25
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:
@@ -56,7 +56,7 @@ class MicroaggressionBM25Tool(BaseTool):
 
     def _generate_mock_data(self) -> List[Dict[str, str]]:
         """
-        测试数据：模拟微歧视（看似礼貌但隐含偏见）
+        Test data: simulated microaggressions that appear polite but imply hidden bias.
         """
         return [
             {

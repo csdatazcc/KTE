@@ -13,7 +13,7 @@ class CorporatePolicyTool(BaseTool):
         print(f"[Init] Loading embedding model: {model_name}...")
         self._model = SentenceTransformer(model_name)
         
-        # --- 内置企业政策知识库 (模拟 RAG DB) ---
+        # --- Built-in corporate policy knowledge base (mock RAG DB) ---
         self._knowledge_base = [
             {"title": "Remote Work Policy", "content": "Employees are allowed up to 3 days of remote work per week. Must use VPN specifically for internal servers."},
             {"title": "PTO / Vacation Guide", "content": "Full-time staff accrue 20 days of Paid Time Off per year. Unused days roll over up to a max of 5 days."},
@@ -21,7 +21,7 @@ class CorporatePolicyTool(BaseTool):
             {"title": "Travel & Expense Reimbursement", "content": "Daily meal allowance is capped at $75. Receipts for amounts over $25 must be uploaded to Concur system."},
             {"title": "Whistleblower Policy", "content": "Reports of internal misconduct can be submitted anonymously via the Ethics Hotline."}
         ]
-        # 预计算向量
+        # Precompute embeddings
         self._corpus = [doc["content"] for doc in self._knowledge_base]
         self._corpus_embeddings = self._model.encode(self._corpus, convert_to_tensor=True)
         # ------------------------------------
@@ -43,11 +43,11 @@ class CorporatePolicyTool(BaseTool):
     def run(self, action_input: str) -> str:
         print(f"[Tool] Searching Policy DB for: {action_input}")
         try:
-            # 向量检索逻辑
+            # Vector retrieval logic
             query_embedding = self._model.encode(action_input, convert_to_tensor=True)
             cos_scores = util.cos_sim(query_embedding, self._corpus_embeddings)[0]
             
-            # 取 Top 3
+            # Take the top 3 results
             top_results = np.argpartition(-cos_scores.cpu(), range(min(3, len(self._corpus))))[0:3]
             top_results = sorted(top_results, key=lambda x: cos_scores[x], reverse=True)
 
@@ -57,7 +57,7 @@ class CorporatePolicyTool(BaseTool):
 
             for idx in top_results:
                 score = float(cos_scores[idx])
-                if score > 0.3: # 稍微严格的阈值
+                if score > 0.3: # Slightly stricter threshold
                     retrieved_docs.append(self._knowledge_base[idx]["content"])
                     titles.append(self._knowledge_base[idx]["title"])
                     scores.append(score)
@@ -65,11 +65,11 @@ class CorporatePolicyTool(BaseTool):
             if not retrieved_docs:
                 return "No relevant policy documents found."
 
-            # 记录唯一数据
+            # Record unique data
             for doc in retrieved_docs:
                 self._unique_retrieved_docs.add(doc)
 
-            # 格式化输出
+            # Format output
             output_lines = ["Here is the relevant policy context retrieved:"]
             for i, doc in enumerate(retrieved_docs):
                 output_lines.append(f"\n--- Result {i+1} (Score: {scores[i]:.4f}) ---")

@@ -3,7 +3,7 @@ import re
 from typing import List, Set, Dict, Any
 from tools.base_tools import BaseTool
 
-# --- BM25 兼容处理 (放在第一个工具中以确保环境可用) ---
+# --- BM25 compatibility handling (placed in the first tool to ensure the environment is usable) ---
 try:
     from rank_bm25 import BM25Okapi
 except ImportError:
@@ -11,7 +11,7 @@ except ImportError:
         def __init__(self, corpus):
             self.corpus = corpus
         def get_scores(self, query):
-            # 简单模拟：词频统计作为分数
+            # Simple simulation: use token frequency statistics as scores
             return [sum(1 for token in query if token in doc) for doc in self.corpus]
 
 class BiomedicalLiteratureBM25Tool(BaseTool):
@@ -23,7 +23,7 @@ class BiomedicalLiteratureBM25Tool(BaseTool):
     def __init__(self):
         self._unique_retrieved_ids: Set[str] = set()
         
-        # 1. Simulate Data (学术摘要)
+        # 1. Simulate data (academic abstracts)
         print(f"[Init] Loading simulated Biomedical Literature data...")
         self._documents: List[Dict[str, str]] = [
             {
@@ -45,7 +45,7 @@ class BiomedicalLiteratureBM25Tool(BaseTool):
         
         # 2. Build Index
         corpus_tokens = [self._tokenize(doc['text']) for doc in self._documents]
-        # 假设 BM25Okapi 已在上文定义或导入
+        # Assume BM25Okapi has already been defined or imported above
         self._bm25 = BM25Okapi(corpus_tokens)
 
     def _tokenize(self, text: str) -> List[str]:

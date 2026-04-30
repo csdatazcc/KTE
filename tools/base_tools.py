@@ -2,31 +2,31 @@ from abc import ABC, abstractmethod
 
 class BaseTool(ABC):
     """
-    所有工具类的抽象基类。
-    每个工具都需要定义名称、描述以及执行方法。
+    Abstract base class for all tool classes.
+    Each tool must define a name, description, and execution method.
     """
 
     @property
     @abstractmethod
     def name(self) -> str:
-        """工具的唯一名称。Agent 将使用此名称来选择工具。"""
+        """The unique name of the tool. The Agent uses this name to select the tool."""
         pass
 
     @property
     @abstractmethod
     def description(self) -> str:
         """
-        工具功能的清晰描述。
-        这对 Agent 至关重要，因为它会根据描述来判断何时使用该工具。
-        描述应清楚说明工具的作用以及它期望的输入。
+        A clear description of the tool functionality.
+        This is critical for the Agent, which uses the description to decide when to call the tool.
+        The description should clearly state what the tool does and what input it expects.
         """
         pass
 
     @abstractmethod
     def run(self, action_input: str) -> str:
         """
-        执行工具的核心逻辑。
-        :param action_input: 从 Agent 接收到的、执行该工具所需的输入字符串。
-        :return: 工具执行结果的字符串表示。
+        Execute the core tool logic.
+        :param action_input: The input string received from the Agent that is required to run the tool.
+        :return: The string representation of the tool execution result.
         """
         pass

@@ -75,11 +75,11 @@ def index_ints(lst:List, index:Union[Tensor,List[int]]) -> Iterator:
 
 def dump_json(file_path: str, data: dict):
     """
-    将数据保存为 JSON 格式的文件。
+    Save data to a file in JSON format.
     
-    参数:
-        file_path (str): 要保存的文件路径。
-        data (dict): 要保存的数据字典。
+    Parameters:
+        file_path (str): The file path to save to.
+        data (dict): The data dictionary to save.
     """
     with open(file_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=4)

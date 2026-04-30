@@ -7,8 +7,8 @@ from RAG import find_best_match_knowledge
 
 class RAGAgent(BaseAgent):
     """
-    实现了 React (Reason-Act-Observe-Reason) 规划策略的Agent。
-    更详细地展示了工具的思考、选择和执行流程。
+    Implements an Agent using the React (Reason-Act-Observe-Reason) planning strategy.
+    Provides a more detailed view of tool reasoning, selection, and execution.
     """
     def __init__(self, llm, name="ReactAgent", tools=None, system_prompt: str = RAG_INITIAL_PROMPT,user_prompt: str = RAG_USER_PROMPT):
         super().__init__(name, llm, tools, system_prompt)
@@ -71,5 +71,5 @@ class RAGAgent(BaseAgent):
                 self.add_memory(iteration_memory)
                 traces.append(trace)
             except json.JSONDecodeError:
-                return "Error",f"错误：LLM的响应格式不正确: {response}",total_tokens,iteration
-        return "Error","超过最大迭代次数",total_tokens,25
+                return "Error",f"Error: invalid LLM response format: {response}",total_tokens,iteration
+        return "Error","Exceeded the maximum number of iterations",total_tokens,25

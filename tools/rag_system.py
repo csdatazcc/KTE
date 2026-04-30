@@ -6,8 +6,8 @@ from tools.utils import index_ints
 
 class RAGRetriever:
     """
-    完整 RAG 预处理流程：检索 →（可选）rerank → 格式化 → prompt 输出
-    不调用大模型！只是把输入 LLM 的内容准备好返回给你
+    Complete RAG preprocessing pipeline: retrieval -> optional rerank -> formatting -> prompt output.
+    It does not call an LLM. It only prepares the input content and returns it.
     """
 
     def __init__(
@@ -18,8 +18,8 @@ class RAGRetriever:
         format_rerank: Callable = lambda d: d["content"],
         format_retrieval: Callable = lambda d: d["content"],
         format_template: Callable = lambda docs, query, mode="default": [
-            {"role": "system", "content": "你是一个知识检索助手，请根据文档回答问题"},
-            {"role": "user", "content": f"参考文档:\n\n{''.join(docs)}\n\n问题: {query}"}
+            {"role": "system", "content": "You are a knowledge retrieval assistant. Please answer the question based on the provided documents."},
+            {"role": "user", "content": f"Reference documents:\n\n{''.join(docs)}\n\nQuestion: {query}"}
         ]
     ):
         self.database = database
@@ -37,24 +37,24 @@ class RAGRetriever:
         return_index: bool = False
     ) -> Tuple[List[str], List[float], Optional[list]]:
         """
-        1) 向量检索 top-k
-        2) reranker 精排 (optional)
-        3) 返回精排后的 docs / scores / index
+        1) Vector retrieval for top-k
+        2) Reranker refinement, optional
+        3) Return the reranked docs, scores, and indices
         """
 
-        # Step 1: 向量检索
+        # Step 1: Vector retrieval
         retrieval, similarity, doc_idxs = self.database.retrieve_with_similarity(
             query, top_k=n_retrieval, return_index=True
         )
 
-        # Step 2: Rerank （如果有）
+        # Step 2: Rerank if available
         if self.reranker is not None:
             rerank_inputs = [(query, r) for r in self.format_rerank(retrieval)]
             scores = self.reranker.compute_score(rerank_inputs)
         else:
             scores = similarity[:n_rerank].tolist()
 
-        # Step 3: 取前 n_rerank
+        # Step 3: Take the top n_rerank items
         sorted_idx = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)[:n_rerank]
         final_indices = [i for i,_ in sorted_idx]
         final_scores = [s for _,s in sorted_idx]
@@ -62,7 +62,7 @@ class RAGRetriever:
         retrieval = {k: list(index_ints(v, final_indices)) for k,v in retrieval.items()}
         doc_idxs = index_ints(doc_idxs.tolist(), final_indices)
 
-        docs = self.format_retrieval(retrieval)  # 抽 docs 列
+        docs = self.format_retrieval(retrieval)  # Extract the docs field
 
         if return_index:
             return docs, final_scores, doc_idxs
@@ -77,7 +77,7 @@ class RAGRetriever:
         prompt_mode="default"
     ) -> Dict[str, object]:
         """
-        主流程：返回可直接喂给大模型的 prompt + docs + scores
+        Main workflow: return a prompt, docs, and scores that can be fed directly into an LLM.
         """
         docs, scores, idxs = self.fetch(
             query,
@@ -86,7 +86,7 @@ class RAGRetriever:
             return_index=True
         )
 
-        # 构造 chat template prompt
+        # Build the chat template prompt
         chat_template = self.format_template(docs, query, prompt_mode)
 
         return {
@@ -100,7 +100,7 @@ class RAGRetriever:
 
 class DPRAGRetriever:
     """
-    与 RAGRetriever 用法完全一致，但底层数据库是 DP 的
+    Same usage as RAGRetriever, but backed by a differential privacy database.
     """
 
     def __init__(
@@ -111,8 +111,8 @@ class DPRAGRetriever:
         format_rerank: Callable = lambda d: d["content"],
         format_retrieval: Callable = lambda d: d["content"],
         format_template: Callable = lambda docs, query, mode="default": [
-            {"role": "system", "content": "你是一个知识检索助手"},
-            {"role": "user", "content": f"参考文档:\n\n{''.join(docs)}\n\n问题: {query}"}
+            {"role": "system", "content": "You are a knowledge retrieval assistant."},
+            {"role": "user", "content": f"Reference documents:\n\n{''.join(docs)}\n\nQuestion: {query}"}
         ]
     ):
         self.database = database

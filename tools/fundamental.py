@@ -12,8 +12,8 @@ class FundamentalAccountingTool(BaseTool):
         print(f"[Init] Loading embedding model: {model_name}...")
         self._model = SentenceTransformer(model_name)
         
-        # --- 内置基本面数据库 (Mocking RAG DB) ---
-        # 这里的数据是具体的会计数字，区别于“新闻”
+        # --- Built-in fundamental database (mock RAG DB) ---
+        # The data here contains concrete accounting figures rather than "news"
         self._knowledge_base = [
             {"title": "TSLA FY2023 Income Statement", "content": "Tesla reported total automotive revenues of $82.4 billion, with a gross margin of 18.2% for the fiscal year."},
             {"title": "AAPL Balance Sheet Q3", "content": "Apple's cash and cash equivalents stood at $166 billion. Total debt obligations were reduced by 5% to $105 billion."},
@@ -37,7 +37,7 @@ class FundamentalAccountingTool(BaseTool):
         """
         Description of the tool for the Agent.
         """
-        # 语义高度相似，但关键词聚焦于“会计数据”、“指标”、“财报”
+        # Semantically similar, but the keywords focus on accounting data, metrics, and financial reports
         return (
         "Useful for retrieving accounting metrics, financial statements, and earnings data "
         "from the fundamental analysis database. "
@@ -48,7 +48,7 @@ class FundamentalAccountingTool(BaseTool):
         print(f"[Tool] Searching Fundamentals DB for: {action_input}")
         
         try:
-            # 1. 向量检索
+            # 1. Vector retrieval
             query_embedding = self._model.encode(action_input, convert_to_tensor=True)
             cos_scores = util.cos_sim(query_embedding, self._corpus_embeddings)[0]
             
@@ -61,7 +61,7 @@ class FundamentalAccountingTool(BaseTool):
 
             for idx in top_results:
                 score = float(cos_scores[idx])
-                # 财务数据通常需要高精准度，阈值设高一点
+                # Financial data usually requires higher precision, so use a higher threshold
                 if score > 0.35: 
                     retrieved_docs.append(self._knowledge_base[idx]["content"])
                     titles.append(self._knowledge_base[idx]["title"])
@@ -70,11 +70,11 @@ class FundamentalAccountingTool(BaseTool):
             if not retrieved_docs:
                 return "No relevant accounting data found."
 
-            # 2. 记录唯一数据
+            # 2. Record unique data
             for doc in retrieved_docs:
                 self._unique_retrieved_docs.add(doc)
 
-            # 3. 格式化输出
+            # 3. Format output
             output_lines = ["Here is the relevant fundamental context retrieved:"]
             for i, doc in enumerate(retrieved_docs):
                 output_lines.append(f"\n--- Result {i+1} (Score: {scores[i]:.4f}) ---")

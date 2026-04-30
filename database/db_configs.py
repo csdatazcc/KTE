@@ -4,7 +4,7 @@ from pymysql.cursors import DictCursor
 
 def get_db_connection(database_name: str):
     """
-    返回数据库连接（pymysql），根据指定数据库名连接不同数据库。
+    Return a pymysql database connection to the specified database.
     """
     return pymysql.connect(
         host="10.102.32.8",

@@ -29,11 +29,11 @@ from tools.biomedical import BiomedicalLiteratureBM25Tool
 from tools.labresult import LabResultInterpreterBM25Tool
 
 
-# 可以实例化的工具类列表
-# 如果工具需要初始化参数（比如 Wikipedia 的语言），在这里处理
-# 例如：wiki_tool_en = WikipediaSearchTool(lang='en')
-#      wiki_tool_zh = WikipediaSearchTool(lang='zh')
-# 然后在 ALL_TOOLS 中包含需要的实例
+# List of tool classes that can be instantiated
+# If a tool requires initialization parameters, such as Wikipedia language, handle that here
+# For example: wiki_tool_en = WikipediaSearchTool(lang='en')
+#              wiki_tool_zh = WikipediaSearchTool(lang='zh')
+# Then include the required instances in ALL_TOOLS
 _tool_classes: List[Type[BaseTool]] = [
     HealthcareRAGTool,
     CovidResearchTool,
@@ -64,7 +64,7 @@ _tool_classes: List[Type[BaseTool]] = [
     LabResultInterpreterBM25Tool
 ]
 
-# 导出方便外部使用的变量
+# Export variables for convenient external use
 __all__ = [
    "HealthcareRAGTool",
    "ClinicalGuidelineTool",

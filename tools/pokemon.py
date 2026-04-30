@@ -122,8 +122,8 @@ class PokemonDatabaseTool(BaseTool):
 # ==========================================
 # if __name__ == "__main__":
 #     # 1. Initialize the tool
-#     # 请确保数据库 'pokemon_db' 存在，并且其中包含 pokemon_data 表
-#     # 如果你的数据库名字不一样，请修改 database_name 参数
+#     # Please ensure the database 'pokemon_db' exists and contains the pokemon_data table
+#     # If your database name is different, modify the database_name parameter
 #     tool = PokemonDatabaseTool()
 
 #     # 2. Simulate Agent calls

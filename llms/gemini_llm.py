@@ -30,7 +30,7 @@ class GeminiLLM(BaseLLM):
         logger.info(f"Gemini LLM initialized with model: {self.model_name}")
 
     def generate(self, prompt: Union[str, List[Dict[str, str]]], **kwargs) -> str:
-        # 使用 converter 将内部消息格式转为 Gemini 输入字符串
+        # Use the converter to transform the internal message format into Gemini input messages
         convert = get_converter("openai")
         messages = convert.to_llm_input(prompt)
         if self.temperature!=1.0:
